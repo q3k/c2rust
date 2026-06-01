@@ -30,6 +30,8 @@ add_library(tinycbor STATIC IMPORTED)
 set_target_properties(tinycbor PROPERTIES IMPORTED_LOCATION ${CMAKE_BINARY_DIR}/lib/libtinycbor.a)
 add_dependencies(tinycbor tinycbor_build)
 
+configure_file(Config.hpp.in "${CMAKE_BINARY_DIR}/include/Config.hpp")
+
 set(AST_EXPORTER_SRCS
   AstExporter.cpp
   FloatingLexer.cpp

@@ -138,6 +138,11 @@ fn build_native(llvm_info: &LLVMInfo) {
                         .unwrap_or_else(|| llvm_lib_dir.join("cmake/clang").into()),
                 )
                 // What to build
+                .define(
+                    "ASTEXPORTER_SKIP_BUILTIN_LLVM_RESOURCE_DIR",
+                    // Really this should be its own new feature.
+                    if cfg!(feature = "llvm-static") { "ON" } else { "OFF" }
+                )
                 .build_target("clangAstExporter")
                 .build();
 

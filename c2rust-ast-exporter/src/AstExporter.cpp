@@ -42,6 +42,8 @@
 #include "ast_tags.hpp"
 #include <tinycbor/cbor.h>
 
+#include "Config.hpp"
+
 using namespace llvm;
 using namespace clang;
 using namespace clang::tooling;
@@ -3040,6 +3042,7 @@ static std::vector<const char *> augment_argv(int argc, const char *argv[]) {
         "-extra-arg=-DC2RUST=1",
     };
 
+#if ASTEXPORTER_SKIP_BUILTIN_LLVM_RESOURCE_DIR == 0
     // Build a -resource-dir argument based on the path to the linked clang
     // installation. Without this, ClangTool builds the resource directory from
     // the path to the tool (in this case, the binary running the AST Exporter).
@@ -3049,6 +3052,7 @@ static std::vector<const char *> augment_argv(int argc, const char *argv[]) {
     std::string resource_dir = P.str().str();
     char *resource_dir_cstr = new char[resource_dir.length() + 1];
     strncpy(resource_dir_cstr, resource_dir.c_str(), resource_dir.length() + 1);
+#endif
 
     auto argv_ = std::vector<const char *>();
     argv_.reserve(argc + size(extras) + 2);
@@ -3056,7 +3060,9 @@ static std::vector<const char *> augment_argv(int argc, const char *argv[]) {
     auto pusher = std::back_inserter(argv_);
     std::copy_n(argv, argc, pusher);
     std::copy_n(extras, size(extras), pusher);
+#if ASTEXPORTER_SKIP_BUILTIN_LLVM_RESOURCE_DIR == 0
     *pusher++ = resource_dir_cstr;
+#endif
     *pusher++ =
         nullptr; // The value of argv[argc] is guaranteed to be a null pointer.
 
