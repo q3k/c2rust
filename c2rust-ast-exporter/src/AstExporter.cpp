@@ -78,6 +78,10 @@ void cbor_encode_string_array(CborEncoder *encoder,
     cbor_encoder_close_container(encoder, &array);
 }
 
+#ifdef _WIN32
+#define realpath(N,R) _fullpath((R),(N),_MAX_PATH)
+#endif
+
 std::string make_realpath(std::string const &path) {
     if (auto abs_path = realpath(path.c_str(), nullptr)) {
         auto result = std::string(abs_path);
