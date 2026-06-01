@@ -75,16 +75,25 @@ impl SysRoot {
     }
 }
 
+const fn exe_suffix() -> &'static str {
+    if cfg!(target_os = "windows") {
+        ".exe"
+    } else {
+        ""
+    }
+}
+
 pub fn find_llvm_config() -> Option<PathBuf> {
     // Explicitly provided path in LLVM_CONFIG_PATH
     env::var_os("LLVM_CONFIG_PATH")
         .map(PathBuf::from)
         .or_else(|| {
+
             // Relative to LLVM_LIB_DIR
             env::var_os("LLVM_LIB_DIR")
                 .map(PathBuf::from)
                 .map(|mut lib_dir| {
-                    lib_dir.push("../bin/llvm-config");
+                    lib_dir.push(format!("../bin/llvm-config{}", exe_suffix()));
                     lib_dir.canonicalize().unwrap()
                 })
         })
