@@ -402,10 +402,30 @@ impl LLVMInfo {
             args.push("WindowsDriver");
         }
 
+        // Convert an '-l...' flag from llvm-config into a lib argument that
+        // rustc will understand.
+        let llvm_lib_to_rustc_lib = move |lib: &str| -> String {
+            let lib = lib.trim_start_matches("-l");
+            if cfg!(target_os = "windows") {
+                // llvm-config.exe returns full paths to libs, like
+                // C:\foo\bar. This is something that rustc interprets as a
+                // 'rename', presumably wanting library names or just being
+                // broken for full paths on Windows? Anyway, we have the
+                // library dir in our -L so we can just convert these to
+                // stems (eg. C:\foo\bar.lib -> bar).
+                PathBuf::from(&lib)
+                    .file_stem()
+                    .ok_or(format!("could not get file stem from {}", &lib))
+                    .unwrap().display().to_string()
+            } else {
+                String::from(lib)
+            }
+        };
+
         let mut libs: Vec<String> = invoke_command(llvm_config.as_deref(), &args)
             .unwrap_or_else(|| "-lLLVM".to_string())
             .split_whitespace()
-            .map(|lib| String::from(lib.trim_start_matches("-l")))
+            .map(llvm_lib_to_rustc_lib)
             .collect();
 
         libs.extend(
@@ -414,7 +434,7 @@ impl LLVMInfo {
                 .or_else(|| invoke_command(llvm_config.as_deref(), ["--system-libs", link_mode]))
                 .unwrap_or_default()
                 .split_whitespace()
-                .map(|lib| String::from(lib.trim_start_matches("-l"))),
+                .map(llvm_lib_to_rustc_lib),
         );
 
         Self {
