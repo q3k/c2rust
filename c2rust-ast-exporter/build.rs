@@ -125,7 +125,7 @@ fn build_native(llvm_info: &LLVMInfo) {
         }
         _ => {
             // Build libclangAstExporter.a with cmake
-            let dst = Config::new("src")
+            let out_dir = Config::new("src")
                 // Where to find LLVM/Clang CMake files
                 .define(
                     "LLVM_DIR",
@@ -141,11 +141,16 @@ fn build_native(llvm_info: &LLVMInfo) {
                 .build_target("clangAstExporter")
                 .build();
 
-            let out_dir = dst.display();
-
             // Set up search path for newly built tinycbor.a and libclangAstExporter.a
-            println!("cargo:rustc-link-search=native={}/build/lib", out_dir);
-            println!("cargo:rustc-link-search=native={}/build", out_dir);
+            println!("cargo:rustc-link-search=native={}", out_dir.join("build/lib").display());
+            println!("cargo:rustc-link-search=native={}", out_dir.join("build").display());
+            if cfg!(target_os = "windows") {
+                // This cmake is invoked with an msbuild (Visual Studio)
+                // backend meaning it will place result files into a Debug or
+                // Release folder.
+                println!("cargo:rustc-link-search=native={}", out_dir.join("build/Debug").display());
+                println!("cargo:rustc-link-search=native={}", out_dir.join("build/Release").display());
+            }
         }
     };
 
