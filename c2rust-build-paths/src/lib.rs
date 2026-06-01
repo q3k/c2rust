@@ -88,7 +88,6 @@ pub fn find_llvm_config() -> Option<PathBuf> {
     env::var_os("LLVM_CONFIG_PATH")
         .map(PathBuf::from)
         .or_else(|| {
-
             // Relative to LLVM_LIB_DIR
             env::var_os("LLVM_LIB_DIR")
                 .map(PathBuf::from)

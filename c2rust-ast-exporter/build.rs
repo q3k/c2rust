@@ -141,20 +141,36 @@ fn build_native(llvm_info: &LLVMInfo) {
                 .define(
                     "ASTEXPORTER_SKIP_BUILTIN_LLVM_RESOURCE_DIR",
                     // Really this should be its own new feature.
-                    if cfg!(feature = "llvm-static") { "ON" } else { "OFF" }
+                    if cfg!(feature = "llvm-static") {
+                        "ON"
+                    } else {
+                        "OFF"
+                    },
                 )
                 .build_target("clangAstExporter")
                 .build();
 
             // Set up search path for newly built tinycbor.a and libclangAstExporter.a
-            println!("cargo:rustc-link-search=native={}", out_dir.join("build/lib").display());
-            println!("cargo:rustc-link-search=native={}", out_dir.join("build").display());
+            println!(
+                "cargo:rustc-link-search=native={}",
+                out_dir.join("build/lib").display()
+            );
+            println!(
+                "cargo:rustc-link-search=native={}",
+                out_dir.join("build").display()
+            );
             if cfg!(target_os = "windows") {
                 // This cmake is invoked with an msbuild (Visual Studio)
                 // backend meaning it will place result files into a Debug or
                 // Release folder.
-                println!("cargo:rustc-link-search=native={}", out_dir.join("build/Debug").display());
-                println!("cargo:rustc-link-search=native={}", out_dir.join("build/Release").display());
+                println!(
+                    "cargo:rustc-link-search=native={}",
+                    out_dir.join("build/Debug").display()
+                );
+                println!(
+                    "cargo:rustc-link-search=native={}",
+                    out_dir.join("build/Release").display()
+                );
             }
         }
     };
@@ -243,7 +259,10 @@ fn build_native(llvm_info: &LLVMInfo) {
 
             // LLVMPlugins seems to be needed at 22.1.6. What about earlier 22
             // versions? We should bisect this.
-            let frontend_pos = clang_libs.iter().position(|&r| r == "clangFrontend").unwrap();
+            let frontend_pos = clang_libs
+                .iter()
+                .position(|&r| r == "clangFrontend")
+                .unwrap();
             clang_libs.insert(frontend_pos + 1, "LLVMPlugins");
         }
 
@@ -262,7 +281,7 @@ fn build_native(llvm_info: &LLVMInfo) {
     // Link against the C++ std library.
     if cfg!(target_os = "macos") || cfg!(target_os = "freebsd") {
         println!("cargo:rustc-link-lib=c++");
-    }else if cfg!(target_os = "windows") {
+    } else if cfg!(target_os = "windows") {
         println!("cargo:rustc-link-lib=msvcrt");
         println!("cargo:rustc-link-lib=ucrt");
     } else {
@@ -421,7 +440,9 @@ impl LLVMInfo {
                 PathBuf::from(&lib)
                     .file_stem()
                     .ok_or(format!("could not get file stem from {}", &lib))
-                    .unwrap().display().to_string()
+                    .unwrap()
+                    .display()
+                    .to_string()
             } else {
                 String::from(lib)
             }
