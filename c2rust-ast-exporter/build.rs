@@ -235,6 +235,11 @@ fn build_native(llvm_info: &LLVMInfo) {
                 .position(|&r| r == "clangAnalysis")
                 .unwrap();
             clang_libs.insert(analysis_pos + 1, "clangAnalysisLifetimeSafety");
+
+            // LLVMPlugins seems to be needed at 22.1.6. What about earlier 22
+            // versions? We should bisect this.
+            let frontend_pos = clang_libs.iter().position(|&r| r == "clangFrontend").unwrap();
+            clang_libs.insert(frontend_pos + 1, "LLVMPlugins");
         }
 
         for lib in &clang_libs {
