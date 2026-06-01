@@ -257,6 +257,9 @@ fn build_native(llvm_info: &LLVMInfo) {
     // Link against the C++ std library.
     if cfg!(target_os = "macos") || cfg!(target_os = "freebsd") {
         println!("cargo:rustc-link-lib=c++");
+    }else if cfg!(target_os = "windows") {
+        println!("cargo:rustc-link-lib=msvcrt");
+        println!("cargo:rustc-link-lib=ucrt");
     } else {
         println!("cargo:rustc-link-lib=stdc++");
     }
