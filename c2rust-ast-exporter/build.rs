@@ -92,7 +92,7 @@ fn generate_bindings() -> Result<(), &'static str> {
         .derive_default(true)
         // Tell bindgen we are processing c++
         .clang_arg("-xc++")
-        .clang_arg("-std=c++11")
+        .clang_arg("-std=c++14")
         // Finish the builder and generate the bindings.
         .generate()
         .or(Err("Unable to generate ExportResult bindings"))?;
